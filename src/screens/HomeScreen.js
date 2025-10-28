@@ -11,38 +11,32 @@ import {
   ScrollView,
   Image,
   Dimensions,
-  Platform, // For potential safe area handling
+  Platform,
 } from 'react-native';
-// NOTE: Ensure these imports are correct in your project structure
 import { getProducts } from '../api/productApi'; 
 import ProductCard from '../components/ProductCard'; 
 
 const { width } = Dimensions.get('window');
 
-// --- Helper Components (Defined outside of HomeScreen for performance and correctness) ---
-
+// --- Helper Components ---
 const DetailItem = ({ label, value }) => (
-  <View style={redesignedStyles.detailItem}>
-    <Text style={redesignedStyles.detailLabel}>{label}</Text>
-    <Text style={redesignedStyles.detailValue}>{value}</Text>
+  <View style={styles.detailItem}>
+    <Text style={styles.detailLabel}>{label}</Text>
+    <Text style={styles.detailValue}>{value}</Text>
   </View>
 );
 
 const InfoCard = ({ icon, title, text }) => (
-  <View style={redesignedStyles.infoCard}>
-    <Text style={redesignedStyles.infoIcon}>{icon}</Text>
-    <View style={redesignedStyles.infoContent}>
-      <Text style={redesignedStyles.infoTitle}>{title}</Text>
-      <Text style={redesignedStyles.infoText}>{text}</Text>
+  <View style={styles.infoCard}>
+    <Text style={styles.infoIcon}>{icon}</Text>
+    <View style={styles.infoContent}>
+      <Text style={styles.infoTitle}>{title}</Text>
+      <Text style={styles.infoText}>{text}</Text>
     </View>
   </View>
 );
 
-// ---------------------------------------------------------------------------------------
-
-
 const HomeScreen = () => {
-  // ✅ ALL HOOKS CALLED UNCONDITIONALLY AT THE TOP LEVEL
   const [products, setProducts] = useState([]);
   const [filteredProducts, setFilteredProducts] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -79,7 +73,7 @@ const HomeScreen = () => {
   const handleProductPress = (product) => {
     setSelectedProduct(product);
     setActiveImageIndex(0);
-    setQuantity(1); // Reset quantity when modal opens
+    setQuantity(1);
   };
 
   const closeModal = () => {
@@ -109,49 +103,53 @@ const HomeScreen = () => {
   const handleAddToCart = () => {
       if (selectedProduct && selectedProduct.stock >= quantity) {
           console.log(`Added ${quantity} x ${selectedProduct.title} to cart!`);
-          // You would typically dispatch an action here
           closeModal();
       } else {
           console.warn("Cannot add to cart: Invalid quantity or out of stock.");
       }
   };
 
-
-  // --- CONDITIONAL EARLY RETURN FOR LOADING STATE ---
   if (loading) {
     return (
-      <View style={redesignedStyles.loaderContainer}>
-        <ActivityIndicator size="large" color="#00a896" />
-        <Text style={redesignedStyles.loadingText}>Loading products...</Text>
+      <View style={styles.loaderContainer}>
+        <ActivityIndicator size="large" color="#FF9F66" />
+        <Text style={styles.loadingText}>Loading products...</Text>
       </View>
     );
   }
 
-  // --- MAIN COMPONENT RENDER ---
   return (
-    <View style={redesignedStyles.container}>
+    <View style={styles.container}>
       
       {/* Header */}
-      <View style={redesignedStyles.header}>
-        <Text style={redesignedStyles.headerTitle}>Discover</Text>
-        <Text style={redesignedStyles.headerSubtitle}>
-          {filteredProducts.length} unique items
+      <View style={styles.header}>
+        <View style={styles.headerTop}>
+          <View>
+            <Text style={styles.headerGreeting}>Welcome Back</Text>
+            <Text style={styles.headerTitle}>Discover Products</Text>
+          </View>
+          <View style={styles.headerIcon}>
+            <Text style={styles.headerIconText}>PM</Text>
+          </View>
+        </View>
+        <Text style={styles.headerSubtitle}>
+          {filteredProducts.length} items available
         </Text>
       </View>
 
       {/* Search Bar */}
-      <View style={redesignedStyles.searchContainer}>
-        <Text style={redesignedStyles.searchIcon}>🔍</Text>
+      <View style={styles.searchContainer}>
+        <Text style={styles.searchIcon}>🔍</Text>
         <TextInput
-          style={redesignedStyles.searchBar}
-          placeholder="Search products..."
-          placeholderTextColor="#999"
+          style={styles.searchBar}
+          placeholder="Search for products..."
+          placeholderTextColor="#C0C0C0"
           value={search}
           onChangeText={handleSearch}
         />
         {search.length > 0 && (
-          <TouchableOpacity onPress={() => handleSearch('')} style={redesignedStyles.clearButton}>
-            <Text style={redesignedStyles.clearIcon}>✕</Text>
+          <TouchableOpacity onPress={() => handleSearch('')} style={styles.clearButton}>
+            <Text style={styles.clearIcon}>✕</Text>
           </TouchableOpacity>
         )}
       </View>
@@ -162,7 +160,7 @@ const HomeScreen = () => {
         renderItem={({ item }) => (
           <ProductCard product={item} onPress={() => handleProductPress(item)} />
         )}
-        contentContainerStyle={redesignedStyles.listContent}
+        contentContainerStyle={styles.listContent}
         showsVerticalScrollIndicator={false}
       />
 
@@ -173,27 +171,25 @@ const HomeScreen = () => {
         transparent={true}
         onRequestClose={closeModal}
       >
-        <View style={redesignedStyles.modalOverlay}>
-          <View style={redesignedStyles.modalContent}>
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContent}>
             {selectedProduct && (
               <>
                 {/* Top Close Button */}
-                <View style={redesignedStyles.modalHeaderBar}>
-                  <TouchableOpacity onPress={closeModal} style={redesignedStyles.modalCloseTopButton}>
-                    <Text style={redesignedStyles.modalCloseTopIcon}>✕</Text>
+                <View style={styles.modalHeaderBar}>
+                  <TouchableOpacity onPress={closeModal} style={styles.modalCloseTopButton}>
+                    <Text style={styles.modalCloseTopIcon}>✕</Text>
                   </TouchableOpacity>
                 </View>
 
-                {/* SCROLLVIEW CONTENT */}
                 <ScrollView 
                     showsVerticalScrollIndicator={false} 
-                    // Padding adjusted for the fixed bottom action bar
                     contentContainerStyle={{ paddingBottom: Platform.OS === 'ios' ? 120 : 100 }} 
                 >
 
                   {/* Product Images Carousel */}
                   {selectedProduct.images && selectedProduct.images.length > 0 ? (
-                    <View style={redesignedStyles.imageCarouselContainer}>
+                    <View style={styles.imageCarouselContainer}>
                       <ScrollView
                         ref={imageScrollRef}
                         horizontal
@@ -206,21 +202,20 @@ const HomeScreen = () => {
                           <Image
                             key={index}
                             source={{ uri: image }}
-                            style={redesignedStyles.productImage}
+                            style={styles.productImage}
                             resizeMode="cover"
                           />
                         ))}
                       </ScrollView>
 
-                      {/* Image Indicator Dots */}
                       {selectedProduct.images.length > 1 && (
-                        <View style={redesignedStyles.dotsContainer}>
+                        <View style={styles.dotsContainer}>
                           {selectedProduct.images.map((_, index) => (
                             <View
                               key={index}
                               style={[
-                                redesignedStyles.dot,
-                                activeImageIndex === index && redesignedStyles.activeDot,
+                                styles.dot,
+                                activeImageIndex === index && styles.activeDot,
                               ]}
                             />
                           ))}
@@ -230,52 +225,50 @@ const HomeScreen = () => {
                   ) : selectedProduct.thumbnail ? (
                     <Image
                       source={{ uri: selectedProduct.thumbnail }}
-                      style={redesignedStyles.productImage}
+                      style={styles.productImage}
                       resizeMode="cover"
                     />
                   ) : null}
 
                   {/* Title & Price Section */}
-                  <View style={redesignedStyles.productInfoSection}>
-                    <View style={redesignedStyles.titlePriceRow}>
-                      <Text style={redesignedStyles.modalTitle}>{selectedProduct.title}</Text>
-                      <View style={redesignedStyles.pricePill}>
-                        <Text style={redesignedStyles.modalPrice}>₹{selectedProduct.price}</Text>
+                  <View style={styles.productInfoSection}>
+                    <Text style={styles.modalTitle}>{selectedProduct.title}</Text>
+                    
+                    <View style={styles.priceRow}>
+                      <View style={styles.pricePill}>
+                        <Text style={styles.modalPrice}>₹{selectedProduct.price}</Text>
                       </View>
+                      {selectedProduct.discountPercentage > 0 && (
+                        <View style={styles.discountBadge}>
+                          <Text style={styles.discountText}>{selectedProduct.discountPercentage}% OFF</Text>
+                        </View>
+                      )}
                     </View>
 
                     {/* Sub Info Row */}
-                    <View style={redesignedStyles.subInfoRow}>
-                      <View style={redesignedStyles.categoryBadge}>
-                        <Text style={redesignedStyles.categoryText}>{selectedProduct.category}</Text>
+                    <View style={styles.subInfoRow}>
+                      <View style={styles.categoryBadge}>
+                        <Text style={styles.categoryText}>{selectedProduct.category}</Text>
                       </View>
-                      <View style={redesignedStyles.ratingContainer}>
-                        <Text style={redesignedStyles.ratingText}>
-                          ⭐ {selectedProduct.rating}
-                        </Text>
-                        <Text style={redesignedStyles.stockText}>
+                      <View style={styles.ratingContainer}>
+                        <Text style={styles.ratingText}>⭐ {selectedProduct.rating}</Text>
+                        <Text style={styles.stockText}>
                           ({selectedProduct.stock > 0 ? `${selectedProduct.stock} in stock` : 'Out of stock'})
                         </Text>
                       </View>
                     </View>
-                    
-                    {selectedProduct.discountPercentage > 0 && (
-                      <Text style={redesignedStyles.discountText}>
-                        Save {selectedProduct.discountPercentage}%!
-                      </Text>
-                    )}
                   </View>
 
                   {/* Description */}
-                  <View style={redesignedStyles.section}>
-                    <Text style={redesignedStyles.sectionTitle}>Description</Text>
-                    <Text style={redesignedStyles.descriptionText}>{selectedProduct.description}</Text>
+                  <View style={styles.section}>
+                    <Text style={styles.sectionTitle}>About this product</Text>
+                    <Text style={styles.descriptionText}>{selectedProduct.description}</Text>
                   </View>
 
                   {/* Product Details Grid */}
-                  <View style={redesignedStyles.section}>
-                    <Text style={redesignedStyles.sectionTitle}>Key Details</Text>
-                    <View style={redesignedStyles.detailsGrid}>
+                  <View style={styles.section}>
+                    <Text style={styles.sectionTitle}>Product Details</Text>
+                    <View style={styles.detailsGrid}>
                       <DetailItem label="Brand" value={selectedProduct.brand} />
                       <DetailItem label="SKU" value={selectedProduct.sku} />
                       <DetailItem label="Weight" value={`${selectedProduct.weight}g`} />
@@ -283,15 +276,15 @@ const HomeScreen = () => {
                       {selectedProduct.dimensions && (
                         <DetailItem 
                           label="Dimensions" 
-                          value={`${selectedProduct.dimensions.width}x${selectedProduct.dimensions.height}x${selectedProduct.dimensions.depth} cm`} 
+                          value={`${selectedProduct.dimensions.width}×${selectedProduct.dimensions.height}×${selectedProduct.dimensions.depth} cm`} 
                         />
                       )}
                     </View>
                   </View>
 
                   {/* Shipping & Warranty */}
-                  <View style={redesignedStyles.section}>
-                    <Text style={redesignedStyles.sectionTitle}>Logistics</Text>
+                  <View style={styles.section}>
+                    <Text style={styles.sectionTitle}>Shipping & Returns</Text>
                     <InfoCard 
                       icon="📦" 
                       title="Shipping" 
@@ -311,12 +304,12 @@ const HomeScreen = () => {
 
                   {/* Tags */}
                   {selectedProduct.tags && selectedProduct.tags.length > 0 && (
-                    <View style={redesignedStyles.section}>
-                      <Text style={redesignedStyles.sectionTitle}>Tags</Text>
-                      <View style={redesignedStyles.tagsContainer}>
+                    <View style={styles.section}>
+                      <Text style={styles.sectionTitle}>Tags</Text>
+                      <View style={styles.tagsContainer}>
                         {selectedProduct.tags.map((tag, idx) => (
-                          <View key={idx} style={redesignedStyles.tag}>
-                            <Text style={redesignedStyles.tagText}>{tag}</Text>
+                          <View key={idx} style={styles.tag}>
+                            <Text style={styles.tagText}>{tag}</Text>
                           </View>
                         ))}
                       </View>
@@ -325,24 +318,24 @@ const HomeScreen = () => {
 
                   {/* Reviews */}
                   {selectedProduct.reviews && selectedProduct.reviews.length > 0 && (
-                    <View style={redesignedStyles.section}>
-                      <Text style={redesignedStyles.sectionTitle}>Customer Reviews</Text>
+                    <View style={styles.section}>
+                      <Text style={styles.sectionTitle}>Customer Reviews</Text>
                       {selectedProduct.reviews.slice(0, 3).map((review, index) => (
-                        <View key={index} style={redesignedStyles.reviewCard}>
-                          <View style={redesignedStyles.reviewHeader}>
-                            <Text style={redesignedStyles.reviewerName}>{review.reviewerName}</Text>
-                            <Text style={redesignedStyles.reviewRating}>⭐ {review.rating}</Text>
+                        <View key={index} style={styles.reviewCard}>
+                          <View style={styles.reviewHeader}>
+                            <Text style={styles.reviewerName}>{review.reviewerName}</Text>
+                            <Text style={styles.reviewRating}>⭐ {review.rating}</Text>
                           </View>
-                          <Text style={redesignedStyles.reviewComment}>"{review.comment}"</Text>
+                          <Text style={styles.reviewComment}>"{review.comment}"</Text>
                           {review.date && (
-                            <Text style={redesignedStyles.reviewDate}>
+                            <Text style={styles.reviewDate}>
                               {new Date(review.date).toLocaleDateString()}
                             </Text>
                           )}
                         </View>
                       ))}
                       {selectedProduct.reviews.length > 3 && (
-                          <Text style={redesignedStyles.viewAllReviewsText}>
+                          <Text style={styles.viewAllReviewsText}>
                               + {selectedProduct.reviews.length - 3} more reviews
                           </Text>
                       )}
@@ -350,37 +343,35 @@ const HomeScreen = () => {
                   )}
                 </ScrollView>
                 
-                {/* Fixed Action Bar at Bottom with Quantity Selector */}
-                <View style={redesignedStyles.bottomActionBar}>
-                    {/* Quantity Selector */}
-                    <View style={redesignedStyles.quantitySelector}>
+                {/* Fixed Action Bar */}
+                <View style={styles.bottomActionBar}>
+                    <View style={styles.quantitySelector}>
                         <TouchableOpacity 
                             onPress={handleDecreaseQuantity} 
-                            style={redesignedStyles.quantityButton}
+                            style={styles.quantityButton}
                             disabled={quantity === 1}
                         >
-                            <Text style={redesignedStyles.quantityButtonText}>-</Text>
+                            <Text style={[styles.quantityButtonText, quantity === 1 && styles.disabledText]}>−</Text>
                         </TouchableOpacity>
-                        <Text style={redesignedStyles.quantityText}>{quantity}</Text>
+                        <Text style={styles.quantityText}>{quantity}</Text>
                         <TouchableOpacity 
                             onPress={handleIncreaseQuantity} 
-                            style={redesignedStyles.quantityButton}
+                            style={styles.quantityButton}
                             disabled={selectedProduct.stock <= quantity}
                         >
-                            <Text style={redesignedStyles.quantityButtonText}>+</Text>
+                            <Text style={[styles.quantityButtonText, selectedProduct.stock <= quantity && styles.disabledText]}>+</Text>
                         </TouchableOpacity>
                     </View>
 
-                    {/* Primary Add to Cart Button */}
                     <TouchableOpacity 
                         style={[
-                            redesignedStyles.actionButton,
-                            selectedProduct.stock === 0 && redesignedStyles.disabledButton
+                            styles.actionButton,
+                            selectedProduct.stock === 0 && styles.disabledButton
                         ]}
                         onPress={handleAddToCart}
                         disabled={selectedProduct.stock === 0 || selectedProduct.stock < quantity}
                     >
-                        <Text style={redesignedStyles.actionButtonText}>
+                        <Text style={styles.actionButtonText}>
                             {selectedProduct.stock === 0 ? 'Out of Stock' : `Add ${quantity} to Cart`}
                         </Text>
                     </TouchableOpacity>
@@ -396,50 +387,76 @@ const HomeScreen = () => {
 
 export default HomeScreen;
 
-// --- REDESIGNED STYLES ---
-
-const redesignedStyles = StyleSheet.create({
-  // Global & Base
+const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f4f4f7',
+    backgroundColor: '#FFF5EF',
   },
   loaderContainer: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#f4f4f7',
+    backgroundColor: '#FFF5EF',
   },
   loadingText: {
-    marginTop: 12,
+    marginTop: 16,
     fontSize: 16,
-    color: '#666',
+    color: '#757575',
+    fontWeight: '600',
   },
 
   // Header
   header: {
-    backgroundColor: '#fff',
-    paddingHorizontal: 20,
-    paddingTop: Platform.OS === 'ios' ? 50 : 40,
+    backgroundColor: '#FFF',
+    paddingHorizontal: 24,
+    paddingTop: Platform.OS === 'ios' ? 60 : 45,
     paddingBottom: 20,
-    borderBottomWidth: 0,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 5,
-    elevation: 2,
+    borderBottomLeftRadius: 24,
+    borderBottomRightRadius: 24,
+    shadowColor: '#FF9F66',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.15,
+    shadowRadius: 8,
+    elevation: 5,
+  },
+  headerTop: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
     marginBottom: 8,
   },
-  headerTitle: {
-    fontSize: 34,
-    fontWeight: '800',
-    color: '#1e1e1e',
+  headerGreeting: {
+    fontSize: 14,
+    color: '#757575',
+    fontWeight: '500',
     marginBottom: 4,
-    letterSpacing: -0.5,
+  },
+  headerTitle: {
+    fontSize: 28,
+    fontWeight: 'bold',
+    color: '#2D2D2D',
+  },
+  headerIcon: {
+    width: 50,
+    height: 50,
+    borderRadius: 16,
+    backgroundColor: '#FF9F66',
+    justifyContent: 'center',
+    alignItems: 'center',
+    shadowColor: '#FF9F66',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 6,
+    elevation: 4,
+  },
+  headerIconText: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: '#FFF',
   },
   headerSubtitle: {
     fontSize: 14,
-    color: '#888',
+    color: '#757575',
     fontWeight: '500',
   },
 
@@ -447,47 +464,48 @@ const redesignedStyles = StyleSheet.create({
   searchContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#fff',
-    marginHorizontal: 16,
+    backgroundColor: '#FFF',
+    marginHorizontal: 20,
+    marginTop: 20,
     marginBottom: 16,
     paddingHorizontal: 16,
-    borderRadius: 25,
-    borderWidth: 1,
-    borderColor: '#e0e0e0',
+    borderRadius: 12,
+    borderWidth: 1.5,
+    borderColor: '#E5E5E5',
+    height: 54,
   },
   searchIcon: {
     fontSize: 18,
     marginRight: 10,
-    color: '#888',
   },
   searchBar: {
     flex: 1,
-    paddingVertical: 12,
     fontSize: 16,
-    color: '#333',
+    color: '#2D2D2D',
   },
   clearButton: {
     padding: 4,
   },
   clearIcon: {
     fontSize: 18,
-    color: '#999',
+    color: '#757575',
+    fontWeight: '600',
   },
   
-  // Product List
   listContent: {
-    paddingHorizontal: 16,
+    paddingHorizontal: 20,
     paddingBottom: 24,
+    paddingTop: 8,
   },
 
   // Modal
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.5)',
+    backgroundColor: 'rgba(45, 45, 45, 0.7)',
     justifyContent: 'flex-end',
   },
   modalContent: {
-    backgroundColor: '#fff',
+    backgroundColor: '#FFF5EF',
     borderTopLeftRadius: 30,
     borderTopRightRadius: 30,
     maxHeight: '95%',
@@ -498,20 +516,21 @@ const redesignedStyles = StyleSheet.create({
     paddingVertical: 15,
     alignItems: 'flex-end',
     borderBottomWidth: 1,
-    borderBottomColor: '#f0f0f0',
-    marginBottom: 10,
+    borderBottomColor: '#FFE8D6',
   },
   modalCloseTopButton: {
-    backgroundColor: '#f0f0f0',
+    backgroundColor: '#FFF',
     borderRadius: 20,
-    width: 30,
-    height: 30,
+    width: 36,
+    height: 36,
     justifyContent: 'center',
     alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#E5E5E5',
   },
   modalCloseTopIcon: {
-    fontSize: 16,
-    color: '#333',
+    fontSize: 18,
+    color: '#2D2D2D',
     fontWeight: 'bold',
   },
 
@@ -519,10 +538,11 @@ const redesignedStyles = StyleSheet.create({
   imageCarouselContainer: {
     marginBottom: 20,
     position: 'relative',
+    backgroundColor: '#FFF',
   },
   productImage: {
     width: width,
-    height: width * 0.8,
+    height: width * 0.85,
   },
   dotsContainer: {
     flexDirection: 'row',
@@ -533,50 +553,66 @@ const redesignedStyles = StyleSheet.create({
     right: 0,
   },
   dot: {
-    width: 10,
-    height: 4,
-    borderRadius: 2,
-    backgroundColor: 'rgba(255,255,255,0.7)',
-    marginHorizontal: 3,
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: 'rgba(255, 255, 255, 0.5)',
+    marginHorizontal: 4,
   },
   activeDot: {
-    backgroundColor: '#00a896',
-    width: 20,
-    height: 4,
+    backgroundColor: '#FF9F66',
+    width: 24,
+    height: 8,
+    borderRadius: 4,
   },
 
   // Product Info
   productInfoSection: {
     paddingHorizontal: 20,
     marginBottom: 20,
-    paddingBottom: 15,
+    paddingBottom: 20,
     borderBottomWidth: 1,
-    borderBottomColor: '#f0f0f0',
-  },
-  titlePriceRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    marginBottom: 10,
+    borderBottomColor: '#FFE8D6',
   },
   modalTitle: {
-    flex: 1,
-    fontSize: 28,
+    fontSize: 26,
     fontWeight: '800',
-    color: '#1e1e1e',
-    lineHeight: 34,
-    marginRight: 10,
+    color: '#2D2D2D',
+    lineHeight: 32,
+    marginBottom: 12,
+  },
+  priceRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 12,
   },
   pricePill: {
-    backgroundColor: '#00a896',
-    paddingHorizontal: 15,
-    paddingVertical: 8,
-    borderRadius: 15,
+    backgroundColor: '#FF9F66',
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    borderRadius: 12,
+    marginRight: 10,
+    shadowColor: '#FF9F66',
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.3,
+    shadowRadius: 4,
+    elevation: 3,
   },
   modalPrice: {
-    fontSize: 22,
+    fontSize: 24,
     fontWeight: '700',
-    color: '#fff',
+    color: '#FFF',
+  },
+  discountBadge: {
+    backgroundColor: '#FFE8D6',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 8,
+  },
+  discountText: {
+    fontSize: 14,
+    color: '#FF9F66',
+    fontWeight: '700',
   },
 
   // Sub Info
@@ -584,19 +620,19 @@ const redesignedStyles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 10,
   },
   categoryBadge: {
-    backgroundColor: '#e8f4f8',
-    paddingHorizontal: 12,
-    paddingVertical: 6,
+    backgroundColor: '#FFF',
+    paddingHorizontal: 14,
+    paddingVertical: 8,
     borderRadius: 20,
-    alignSelf: 'flex-start',
+    borderWidth: 1,
+    borderColor: '#E5E5E5',
   },
   categoryText: {
-    color: '#00a896',
+    color: '#FF9F66',
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '700',
     textTransform: 'uppercase',
   },
   ratingContainer: {
@@ -606,33 +642,25 @@ const redesignedStyles = StyleSheet.create({
   ratingText: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#1e1e1e',
+    color: '#2D2D2D',
     marginRight: 6,
   },
   stockText: {
     fontSize: 13,
-    color: '#888',
-  },
-  discountText: {
-    fontSize: 16,
-    color: '#ff9500',
-    fontWeight: '700',
-    marginTop: 4,
+    color: '#757575',
+    fontWeight: '500',
   },
 
-  // General Sections
+  // Sections
   section: {
-    marginBottom: 25,
+    marginBottom: 24,
     paddingHorizontal: 20,
   },
   sectionTitle: {
     fontSize: 20,
     fontWeight: '700',
-    color: '#1e1e1e',
-    marginBottom: 12,
-    borderLeftWidth: 4,
-    borderLeftColor: '#00a896',
-    paddingLeft: 10,
+    color: '#2D2D2D',
+    marginBottom: 14,
   },
   descriptionText: {
     fontSize: 16,
@@ -642,59 +670,59 @@ const redesignedStyles = StyleSheet.create({
   
   // Details Grid
   detailsGrid: {
-    backgroundColor: '#fff',
+    backgroundColor: '#FFF',
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#e0e0e0',
+    borderColor: '#E5E5E5',
+    overflow: 'hidden',
   },
   detailItem: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    paddingHorizontal: 15,
-    paddingVertical: 12,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
     borderBottomWidth: 1,
-    borderBottomColor: '#f0f0f0',
+    borderBottomColor: '#F5F5F5',
   },
   detailLabel: {
-    fontSize: 14,
-    color: '#666',
-    fontWeight: '500',
+    fontSize: 15,
+    color: '#757575',
+    fontWeight: '600',
   },
   detailValue: {
-    fontSize: 14,
-    color: '#1e1e1e',
+    fontSize: 15,
+    color: '#2D2D2D',
     fontWeight: '600',
     flexShrink: 1,
     textAlign: 'right',
   },
 
-  // Info Cards (Logistics)
+  // Info Cards
   infoCard: {
     flexDirection: 'row',
-    backgroundColor: '#fcfcfc',
-    padding: 15,
+    backgroundColor: '#FFF',
+    padding: 16,
     borderRadius: 12,
     marginBottom: 10,
-    borderLeftWidth: 4,
-    borderLeftColor: '#00a89620',
+    borderWidth: 1,
+    borderColor: '#E5E5E5',
   },
   infoIcon: {
     fontSize: 24,
-    marginRight: 15,
-    alignSelf: 'center',
+    marginRight: 14,
   },
   infoContent: {
     flex: 1,
   },
   infoTitle: {
-    fontSize: 15,
+    fontSize: 16,
     fontWeight: '700',
-    color: '#1e1e1e',
+    color: '#2D2D2D',
     marginBottom: 4,
   },
   infoText: {
     fontSize: 14,
-    color: '#666',
+    color: '#757575',
     lineHeight: 20,
   },
 
@@ -705,25 +733,27 @@ const redesignedStyles = StyleSheet.create({
     gap: 10,
   },
   tag: {
-    backgroundColor: '#e8f4f8',
-    paddingHorizontal: 12,
-    paddingVertical: 7,
+    backgroundColor: '#FFF',
+    paddingHorizontal: 14,
+    paddingVertical: 8,
     borderRadius: 20,
+    borderWidth: 1,
+    borderColor: '#E5E5E5',
   },
   tagText: {
     fontSize: 13,
-    color: '#00a896',
+    color: '#FF9F66',
     fontWeight: '600',
   },
 
   // Reviews
   reviewCard: {
-    backgroundColor: '#f8f8f8',
+    backgroundColor: '#FFF',
     padding: 16,
     borderRadius: 12,
     marginBottom: 12,
-    borderLeftWidth: 4,
-    borderLeftColor: '#e0e0e0',
+    borderWidth: 1,
+    borderColor: '#E5E5E5',
   },
   reviewHeader: {
     flexDirection: 'row',
@@ -731,14 +761,14 @@ const redesignedStyles = StyleSheet.create({
     marginBottom: 8,
   },
   reviewerName: {
-    fontSize: 15,
+    fontSize: 16,
     fontWeight: '700',
-    color: '#1e1e1e',
+    color: '#2D2D2D',
   },
   reviewRating: {
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: '700',
-    color: '#ffc107',
+    color: '#FF9F66',
   },
   reviewComment: {
     fontSize: 15,
@@ -753,75 +783,91 @@ const redesignedStyles = StyleSheet.create({
     textAlign: 'right',
   },
   viewAllReviewsText: {
-      color: '#00a896',
-      fontWeight: '600',
+      color: '#FF9F66',
+      fontWeight: '700',
       marginTop: 5,
       textAlign: 'center',
+      fontSize: 15,
   },
 
-  // BOTTOM ACTION BAR STYLES
+  // Bottom Action Bar
   bottomActionBar: {
     position: 'absolute',
     bottom: 0,
     left: 0,
     right: 0,
     flexDirection: 'row',
-    backgroundColor: '#fff',
+    backgroundColor: '#FFF',
     paddingHorizontal: 20,
-    paddingVertical: 15,
-    paddingBottom: Platform.OS === 'ios' ? 30 : 15, // Extra padding for iPhone safe area
+    paddingVertical: 16,
+    paddingBottom: Platform.OS === 'ios' ? 32 : 16,
     borderTopWidth: 1,
-    borderTopColor: '#f0f0f0',
+    borderTopColor: '#E5E5E5',
     alignItems: 'center',
     justifyContent: 'space-between',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: -3 },
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
+    elevation: 10,
   },
   
-  // Quantity Selector Group
   quantitySelector: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#f0f0f0',
+    backgroundColor: '#FFF5EF',
     borderRadius: 12,
+    borderWidth: 1.5,
+    borderColor: '#E5E5E5',
     overflow: 'hidden',
-    height: 50, 
+    height: 50,
   },
   quantityButton: {
     width: 45,
     height: '100%',
     justifyContent: 'center',
     alignItems: 'center',
+    backgroundColor: '#FFF',
   },
   quantityButtonText: {
-    fontSize: 20,
+    fontSize: 22,
     fontWeight: '700',
-    color: '#1e1e1e',
+    color: '#2D2D2D',
+  },
+  disabledText: {
+    color: '#C0C0C0',
   },
   quantityText: {
     fontSize: 18,
     fontWeight: '700',
-    color: '#1e1e1e',
-    paddingHorizontal: 8,
-    minWidth: 30,
+    color: '#2D2D2D',
+    paddingHorizontal: 12,
+    minWidth: 40,
     textAlign: 'center',
   },
 
-  // Primary Action Button
   actionButton: {
     flex: 1,
-    backgroundColor: '#00a896', 
+    backgroundColor: '#FF9F66', 
     paddingVertical: 16,
     borderRadius: 12,
     alignItems: 'center',
-    marginLeft: 15,
+    marginLeft: 12,
     height: 50,
     justifyContent: 'center',
+    shadowColor: '#FF9F66',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.4,
+    shadowRadius: 6,
+    elevation: 5,
   },
   actionButtonText: {
-    color: '#fff',
+    color: '#FFF',
     fontWeight: '800',
     fontSize: 17,
   },
   disabledButton: {
-    backgroundColor: '#a0a0a0', // Gray out when disabled
+    backgroundColor: '#C0C0C0',
+    shadowOpacity: 0.2,
   }
 });

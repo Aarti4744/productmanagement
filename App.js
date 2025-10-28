@@ -1,12 +1,11 @@
 import React from 'react';
 import { SafeAreaView, StatusBar, StyleSheet } from 'react-native';
-
 import LoginScreen from './src/screens/LoginScreen';
 import HomeScreen from './src/screens/HomeScreen';
 import RegisterScreen from './src/screens/RegisterScreen';
 import ForgotPasswordScreen from './src/screens/ForgotPasswordScreen';
-
 import ProfileScreen from './src/screens/ProfileScreen';
+import NotificationScreen from './src/screens/NotificationScreen';
 
 function App() {
   return (
@@ -18,6 +17,8 @@ function App() {
       <HomeScreen />
       {/* <ForgotPasswordScreen /> */}
       {/* <ProfileScreen /> */}
+            {/* <NotificationScreen /> */}
+
     </SafeAreaView>
   );
 }

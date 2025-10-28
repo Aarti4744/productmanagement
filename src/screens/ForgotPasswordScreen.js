@@ -10,7 +10,6 @@ import {
   ScrollView,
   Alert,
 } from 'react-native';
-import Ionicons from 'react-native-vector-icons/Ionicons';
 
 const ForgotPasswordScreen = ({ navigation }) => {
   const [email, setEmail] = useState('');
@@ -47,7 +46,6 @@ const ForgotPasswordScreen = ({ navigation }) => {
           <View style={styles.inputContainer}>
             <Text style={styles.label}>Email</Text>
             <View style={styles.inputWrapper}>
-              <Ionicons name="mail-outline" size={22} color="#999" style={styles.icon} />
               <TextInput
                 style={styles.input}
                 placeholder="Enter your email"
@@ -137,20 +135,15 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   inputWrapper: {
-    flexDirection: 'row',
-    alignItems: 'center',
     backgroundColor: '#FFF',
     borderRadius: 12,
     borderWidth: 1.5,
     borderColor: '#E5E5E5',
     paddingHorizontal: 16,
     height: 64,
-  },
-  icon: {
-    marginRight: 10,
+    justifyContent: 'center',
   },
   input: {
-    flex: 1,
     fontSize: 18,
     color: '#2D2D2D',
   },
